@@ -169,6 +169,22 @@
       font-size: clamp(0.98rem, 2vw, 1.1rem);
       color: var(--muted);
     }
+    .app.hide-de-all .de {
+      display: none;
+    }
+    .card.hide-de .de {
+      display: none;
+    }
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      align-items: flex-end;
+    }
+    .btn-de-toggle {
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+    }
 
     .card.active .de {
       color: var(--active-text);
@@ -237,6 +253,7 @@
       <button id="playBtn" class="primary" type="button">▶ Abspielen</button>
       <button id="stopBtn" type="button">⏹ Stopp</button>
       <button id="repeatBtn" type="button">↺ Satz wiederholen</button>
+      <button id="toggleAllDeBtn" type="button" aria-pressed="false">DE einblenden</button>
       <button id="prevBtn" type="button">⏮ Zurück</button>
       <button id="nextBtn" type="button">⏭ Weiter</button>
       <span id="status" class="status">Bereit</span>
@@ -252,8 +269,8 @@
     </section>
   </div>
 
-  <script src="../manifest.js?v=1798561314"></script>
-  <script src="./manifest.js?v=1798561314"></script>
+  <script src="../manifest.js?v=1798561557"></script>
+  <script src="./manifest.js?v=1798561557"></script>
   <script>
     const storySelect = document.getElementById("storySelect");
     const player = document.getElementById("player");
@@ -268,7 +285,33 @@
 
     let stories = [];
     let currentStory = null;
+    const appEl = document.querySelector(".app");
+    const toggleAllDeBtn = document.getElementById("toggleAllDeBtn");
+    let allDeVisible = false;
     let activeIndex = 0;
+    function syncAllDeButtons() {
+      if (toggleAllDeBtn) {
+        toggleAllDeBtn.textContent = allDeVisible ? "DE ausblenden" : "DE einblenden";
+        toggleAllDeBtn.setAttribute("aria-pressed", String(allDeVisible));
+      }
+      cardEls.forEach((c) => {
+        if (typeof c._updateDeBtnLabel === "function") c._updateDeBtnLabel();
+      });
+    }
+    function applyGlobalDeVisibility(visible) {
+      allDeVisible = Boolean(visible);
+      if (appEl) {
+        appEl.classList.toggle("hide-de-all", !allDeVisible);
+      }
+      cardEls.forEach((c) => c.classList.toggle("hide-de", !allDeVisible));
+      syncAllDeButtons();
+    }
+    applyGlobalDeVisibility(false);
+    if (toggleAllDeBtn) {
+      toggleAllDeBtn.addEventListener("click", () => {
+        applyGlobalDeVisibility(!allDeVisible);
+      });
+    }
     let singleStopAt = null;
     let cardEls = [];
 
@@ -332,18 +375,54 @@
         textWrap.appendChild(th);
         textWrap.appendChild(de);
 
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
         const btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = "↺ Wiederholen";
-        btn.addEventListener("click", () => playSingle(idx));
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          playSingle(idx);
+        });
+
+        const deBtn = document.createElement("button");
+        deBtn.type = "button";
+        deBtn.className = "btn-de-toggle";
+        const updateDeBtnLabel = () => {
+          const cardHidden = card.classList.contains("hide-de");
+          const globalHidden = appEl.classList.contains("hide-de-all");
+          deBtn.textContent = (cardHidden || globalHidden) ? "DE zeigen" : "DE aus";
+        };
+        card.classList.add("hide-de");
+        updateDeBtnLabel();
+        deBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (appEl.classList.contains("hide-de-all")) {
+            appEl.classList.remove("hide-de-all");
+            cardEls.forEach((c) => c.classList.add("hide-de"));
+            card.classList.remove("hide-de");
+            syncAllDeButtons();
+          } else {
+            card.classList.toggle("hide-de");
+            updateDeBtnLabel();
+          }
+        });
+        card._updateDeBtnLabel = updateDeBtnLabel;
+
+        actions.appendChild(btn);
+        if (sent.de) {
+          actions.appendChild(deBtn);
+        }
 
         card.appendChild(textWrap);
-        card.appendChild(btn);
+        card.appendChild(actions);
         sentencesEl.appendChild(card);
         cardEls.push(card);
       });
 
       highlight(0);
+      applyGlobalDeVisibility(allDeVisible);
       setStatus(`${story.sentences.length} Sätze geladen`);
     }
 
