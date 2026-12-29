@@ -1,6 +1,13 @@
 {
   "stories": [
     {
+      "id": "story-15",
+      "title": "story-15 (4 Sätze)",
+      "url": "./story-15/index.html",
+      "sentence_count": 4,
+      "preview_th": "ตอนนี้คุณผู้หญิงคนหนึ่งอยู่ในเมืองใหญ่และเลือกซื้อเสื้อผ้าสีแดงในร้านค้า หลังจากนั้นเขาและเพื่อนดื่มกาแฟร้อนในร้านอาหาร"
+    },
+    {
       "id": "story-14",
       "title": "story-14 (4 Sätze)",
       "url": "./story-14/index.html",
