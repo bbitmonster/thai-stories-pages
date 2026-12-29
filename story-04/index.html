@@ -394,9 +394,14 @@
         }
       }
 
-      const navIndex = (window.STORIES_INDEX && Array.isArray(window.STORIES_INDEX.stories))
+      const rawNav = (window.STORIES_INDEX && Array.isArray(window.STORIES_INDEX.stories))
         ? window.STORIES_INDEX.stories
         : [];
+      const navIndex = rawNav.slice().sort((a, b) => {
+        const na = parseInt((String(a.id || "").match(/\d+/) || [-1])[0], 10);
+        const nb = parseInt((String(b.id || "").match(/\d+/) || [-1])[0], 10);
+        return nb - na;
+      });
       const currentId = stories[0] ? stories[0].id : "";
       const options = navIndex.length
         ? navIndex.map((item) => ({
