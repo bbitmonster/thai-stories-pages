@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thai Story Player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&display=swap"
+    rel="stylesheet"
+  >
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #eef2f6;
+      --border: #cbd5e1;
+      --text: #111827;
+      --muted: #4b5563;
+      --active-bg: #fef08a;
+      --active-border: #ca8a04;
+      --active-text: #111827;
+      --accent: #2563eb;
+      --accent-text: #ffffff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14171c;
+        --surface: #1e232b;
+        --surface-alt: #252b35;
+        --border: #343c4a;
+        --text: #eef2f7;
+        --muted: #aeb8c7;
+        --active-bg: #3b3518;
+        --active-border: #eab308;
+        --active-text: #fef9c3;
+        --accent: #3b82f6;
+        --accent-text: #ffffff;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    h1 a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    h1 a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    select, button {
+      font: inherit;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    button:hover, select:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .status {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    audio {
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .sentences {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card.active {
+      background: var(--active-bg);
+      border-color: var(--active-border);
+    }
+
+    .card-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .th {
+      font-family: "Noto Sans Thai", "IBM Plex Sans Thai", "Sarabun", "Tahoma", sans-serif;
+      font-size: clamp(1.15rem, 2.6vw, 1.4rem);
+      font-weight: 400;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .card.active .th {
+      color: var(--active-text);
+    }
+
+    .de {
+      margin-top: 4px;
+      font-size: clamp(0.98rem, 2vw, 1.1rem);
+      color: var(--muted);
+    }
+
+    .card.active .de {
+      color: var(--active-text);
+    }
+
+    .vocab {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .vocab h2 {
+      margin: 0 0 6px 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .vocab-list {
+      font-family: "Noto Sans Thai", "Tahoma", sans-serif;
+      font-size: 1rem;
+    }
+
+    .empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .status {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1><a href="../index.html">Thai Story Player</a></h1>
+      <select id="storySelect" aria-label="Story auswählen"></select>
+    </header>
+
+    <div class="controls">
+      <button id="playBtn" class="primary" type="button">▶ Abspielen</button>
+      <button id="stopBtn" type="button">⏹ Stopp</button>
+      <button id="repeatBtn" type="button">↺ Satz wiederholen</button>
+      <button id="prevBtn" type="button">⏮ Zurück</button>
+      <button id="nextBtn" type="button">⏭ Weiter</button>
+      <span id="status" class="status">Bereit</span>
+    </div>
+
+    <audio id="player" controls preload="metadata"></audio>
+
+    <div id="sentences" class="sentences"></div>
+
+    <section class="vocab">
+      <h2>Verwendete Vokabeln</h2>
+      <div id="vocabList" class="vocab-list">–</div>
+    </section>
+  </div>
+
+  <script src="../manifest.js?v=1798555170"></script>
+  <script src="./manifest.js?v=1798555170"></script>
+  <script>
+    const storySelect = document.getElementById("storySelect");
+    const player = document.getElementById("player");
+    const playBtn = document.getElementById("playBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const repeatBtn = document.getElementById("repeatBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const statusEl = document.getElementById("status");
+    const sentencesEl = document.getElementById("sentences");
+    const vocabListEl = document.getElementById("vocabList");
+
+    let stories = [];
+    let currentStory = null;
+    let activeIndex = 0;
+    let singleStopAt = null;
+    let cardEls = [];
+
+    function setStatus(text) {
+      statusEl.textContent = text;
+    }
+
+    function highlight(idx) {
+      if (!currentStory || !currentStory.sentences.length) return;
+      activeIndex = Math.max(0, Math.min(idx, currentStory.sentences.length - 1));
+      cardEls.forEach((el, i) => el.classList.toggle("active", i === activeIndex));
+      const activeEl = cardEls[activeIndex];
+      if (activeEl) {
+        activeEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function playSingle(idx) {
+      if (!currentStory || idx < 0 || idx >= currentStory.sentences.length) return;
+      const sent = currentStory.sentences[idx];
+      highlight(idx);
+      singleStopAt = sent.end_sec > sent.start_sec ? sent.end_sec : null;
+      player.currentTime = Math.max(0, sent.start_sec || 0);
+      player.play().catch(() => setStatus("Tippe auf Abspielen"));
+      setStatus(`Satz ${idx + 1}`);
+    }
+
+    function renderStory(story) {
+      currentStory = story;
+      activeIndex = 0;
+      singleStopAt = null;
+      sentencesEl.innerHTML = "";
+      cardEls = [];
+
+      if (!story) {
+        sentencesEl.innerHTML = '<div class="empty">Keine Story vorhanden.</div>';
+        vocabListEl.textContent = "–";
+        return;
+      }
+
+      player.src = story.audio_file || "";
+      vocabListEl.textContent = (story.vocab && story.vocab.length)
+        ? story.vocab.join(", ")
+        : "–";
+
+      story.sentences.forEach((sent, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const textWrap = document.createElement("div");
+        textWrap.className = "card-text";
+
+        const th = document.createElement("div");
+        th.className = "th";
+        th.textContent = `${idx + 1}. ${sent.th}`;
+
+        const de = document.createElement("div");
+        de.className = "de";
+        de.textContent = sent.de || "";
+
+        textWrap.appendChild(th);
+        textWrap.appendChild(de);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "↺ Wiederholen";
+        btn.addEventListener("click", () => playSingle(idx));
+
+        card.appendChild(textWrap);
+        card.appendChild(btn);
+        sentencesEl.appendChild(card);
+        cardEls.push(card);
+      });
+
+      highlight(0);
+      setStatus(`${story.sentences.length} Sätze geladen`);
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (!currentStory) return;
+      singleStopAt = null;
+      player.play().catch(() => setStatus("Wiedergabe blockiert"));
+      setStatus("Wiedergabe (Gesamt)");
+    });
+
+    stopBtn.addEventListener("click", () => {
+      singleStopAt = null;
+      player.pause();
+      player.currentTime = 0;
+      setStatus("Gestoppt");
+    });
+
+    repeatBtn.addEventListener("click", () => playSingle(activeIndex));
+    prevBtn.addEventListener("click", () => playSingle(Math.max(0, activeIndex - 1)));
+    nextBtn.addEventListener("click", () => {
+      if (!currentStory) return;
+      playSingle(Math.min(currentStory.sentences.length - 1, activeIndex + 1));
+    });
+
+    player.addEventListener("timeupdate", () => {
+      if (!currentStory) return;
+      const t = player.currentTime;
+      if (singleStopAt !== null && t >= singleStopAt) {
+        player.pause();
+        singleStopAt = null;
+        setStatus(`Satz ${activeIndex + 1} fertig`);
+        return;
+      }
+      for (const sent of currentStory.sentences) {
+        if (t >= sent.start_sec && t < sent.end_sec) {
+          if (sent.index !== activeIndex) {
+            highlight(sent.index);
+          }
+          break;
+        }
+      }
+    });
+
+    player.addEventListener("ended", () => {
+      singleStopAt = null;
+      setStatus("Fertig");
+    });
+
+    storySelect.addEventListener("change", () => {
+      const selected = stories.find((s) => s.id === storySelect.value);
+      if (selected && selected.url) {
+        window.location.href = selected.url;
+        return;
+      }
+      renderStory(selected || null);
+    });
+
+    async function init() {
+      if (window.STORIES_MANIFEST && Array.isArray(window.STORIES_MANIFEST.stories)) {
+        stories = window.STORIES_MANIFEST.stories;
+      } else {
+        try {
+          const res = await fetch("./manifest.json", { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          stories = Array.isArray(data.stories) ? data.stories : [];
+        } catch (err) {
+          stories = [];
+          setStatus("manifest.js / manifest.json nicht gefunden");
+        }
+      }
+
+      const rawNav = (window.STORIES_INDEX && Array.isArray(window.STORIES_INDEX.stories))
+        ? window.STORIES_INDEX.stories
+        : [];
+      const navIndex = rawNav.slice().sort((a, b) => {
+        const na = parseInt((String(a.id || "").match(/\d+/) || [-1])[0], 10);
+        const nb = parseInt((String(b.id || "").match(/\d+/) || [-1])[0], 10);
+        return nb - na;
+      });
+      const currentId = stories[0] ? stories[0].id : "";
+      const options = navIndex.length
+        ? navIndex.map((item) => ({
+            id: item.id,
+            title: item.title || item.id,
+            url: item.id === currentId ? "" : `../${item.id}/index.html`,
+          }))
+        : stories.map((s) => ({ id: s.id, title: s.title || s.id, url: "" }));
+
+      storySelect.innerHTML = "";
+      options.forEach((optItem) => {
+        const opt = document.createElement("option");
+        opt.value = optItem.id;
+        opt.textContent = optItem.title;
+        opt.dataset.url = optItem.url || "";
+        if (optItem.id === currentId) opt.selected = true;
+        storySelect.appendChild(opt);
+      });
+
+      if (navIndex.length && currentId) {
+        const byId = new Map(navIndex.map((item) => [item.id, item]));
+        stories = stories.concat(
+          navIndex
+            .filter((item) => item.id !== currentId)
+            .map((item) => ({
+              id: item.id,
+              title: item.title || item.id,
+              url: `../${item.id}/index.html`,
+              audio_file: "",
+              vocab: [],
+              sentences: [],
+            }))
+        );
+      }
+
+      renderStory(stories[0] || null);
+    }
+
+    init();
+  </script>
+</body>
+</html>

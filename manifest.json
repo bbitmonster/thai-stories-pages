@@ -1,6 +1,13 @@
 {
   "stories": [
     {
+      "id": "story-20",
+      "title": "story-20 (6 Sätze)",
+      "url": "./story-20/index.html",
+      "sentence_count": 6,
+      "preview_th": "วันนี้ตอนเช้าผมเดินอยู่ในตัวเมืองเพราะว่าผมอยากซื้อเสื้อผ้าใหม่"
+    },
+    {
       "id": "story-19",
       "title": "story-19 (5 Sätze)",
       "url": "./story-19/index.html",
