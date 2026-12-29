@@ -98,9 +98,14 @@
   <script src="./manifest.js"></script>
   <script>
     const listEl = document.getElementById("list");
-    const stories = (window.STORIES_INDEX && Array.isArray(window.STORIES_INDEX.stories))
+    const rawStories = (window.STORIES_INDEX && Array.isArray(window.STORIES_INDEX.stories))
       ? window.STORIES_INDEX.stories
       : [];
+    const stories = rawStories.slice().sort((a, b) => {
+      const na = parseInt((String(a.id || "").match(/\d+/) || [-1])[0], 10);
+      const nb = parseInt((String(b.id || "").match(/\d+/) || [-1])[0], 10);
+      return nb - na;
+    });
     if (!stories.length) {
       listEl.innerHTML = '<div class="empty">Noch keine Stories exportiert.</div>';
     } else {
