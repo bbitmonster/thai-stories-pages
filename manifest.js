@@ -1,6 +1,20 @@
 window.STORIES_INDEX = {
   "stories": [
     {
+      "id": "story-17",
+      "title": "story-17 (2 Sätze)",
+      "url": "./story-17/index.html",
+      "sentence_count": 2,
+      "preview_th": "วันนี้ตอนบ่ายคุณผู้หญิงไปที่ตลาดเพื่อซื้อเสื้อผ้าใหม่และผลไม้ราคาถูก"
+    },
+    {
+      "id": "story-16",
+      "title": "story-16 (5 Sätze)",
+      "url": "./story-16/index.html",
+      "sentence_count": 5,
+      "preview_th": "ในตอนเช้าคุณและผมไปที่ตลาดซื้ออาหาร"
+    },
+    {
       "id": "story-15",
       "title": "story-15 (4 Sätze)",
       "url": "./story-15/index.html",
