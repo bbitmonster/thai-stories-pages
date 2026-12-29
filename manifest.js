@@ -1,6 +1,13 @@
 window.STORIES_INDEX = {
   "stories": [
     {
+      "id": "story-18",
+      "title": "story-18 (3 Sätze)",
+      "url": "./story-18/index.html",
+      "sentence_count": 3,
+      "preview_th": "วันนี้เพื่อนผู้หญิงสวยนั่งที่ร้านอาหารในตัวเมือง"
+    },
+    {
       "id": "story-17",
       "title": "story-17 (2 Sätze)",
       "url": "./story-17/index.html",
