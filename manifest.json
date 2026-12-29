@@ -1,6 +1,13 @@
 {
   "stories": [
     {
+      "id": "story-19",
+      "title": "story-19 (5 Sätze)",
+      "url": "./story-19/index.html",
+      "sentence_count": 5,
+      "preview_th": "ตอนนี้เราเดินในตัวเมืองและซื้อเสื้อผ้าสีแดง"
+    },
+    {
       "id": "story-18",
       "title": "story-18 (3 Sätze)",
       "url": "./story-18/index.html",
