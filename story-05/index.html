@@ -269,8 +269,8 @@
     </section>
   </div>
 
-  <script src="../manifest.js?v=1798561557"></script>
-  <script src="./manifest.js?v=1798561557"></script>
+  <script src="../manifest.js?v=1798561704"></script>
+  <script src="./manifest.js?v=1798561704"></script>
   <script>
     const storySelect = document.getElementById("storySelect");
     const player = document.getElementById("player");
@@ -481,6 +481,8 @@
     });
 
     async function init() {
+      const pathMatch = window.location.pathname.match(/(story-\d+)/i);
+      const pathStoryId = pathMatch ? pathMatch[1].toLowerCase() : "";
       if (window.STORIES_MANIFEST && Array.isArray(window.STORIES_MANIFEST.stories)) {
         stories = window.STORIES_MANIFEST.stories;
       } else {
@@ -490,8 +492,15 @@
           const data = await res.json();
           stories = Array.isArray(data.stories) ? data.stories : [];
         } catch (err) {
-          stories = [];
-          setStatus("manifest.js / manifest.json nicht gefunden");
+          if (window.STORIES_INDEX && Array.isArray(window.STORIES_INDEX.stories)) {
+            const idxEntry = window.STORIES_INDEX.stories.find(
+              (s) => String(s.id || "").toLowerCase() === pathStoryId
+            );
+            stories = idxEntry ? [idxEntry] : [];
+          } else {
+            stories = [];
+            setStatus("manifest.js / manifest.json nicht gefunden");
+          }
         }
       }
 
@@ -503,7 +512,7 @@
         const nb = parseInt((String(b.id || "").match(/\d+/) || [-1])[0], 10);
         return nb - na;
       });
-      const currentId = stories[0] ? stories[0].id : "";
+      const currentId = (stories[0] && stories[0].id) || pathStoryId || "";
       const options = navIndex.length
         ? navIndex.map((item) => ({
             id: item.id,
