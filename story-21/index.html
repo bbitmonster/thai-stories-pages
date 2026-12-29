@@ -269,8 +269,8 @@
     </section>
   </div>
 
-  <script src="../manifest.js?v=1798561703"></script>
-  <script src="./manifest.js?v=1798561703"></script>
+  <script src="../manifest.js?v=1798562380"></script>
+  <script src="./manifest.js?v=1798562380"></script>
   <script>
     const storySelect = document.getElementById("storySelect");
     const player = document.getElementById("player");
@@ -285,6 +285,7 @@
 
     let stories = [];
     let currentStory = null;
+    let cardEls = [];
     const appEl = document.querySelector(".app");
     const toggleAllDeBtn = document.getElementById("toggleAllDeBtn");
     let allDeVisible = false;
@@ -313,7 +314,6 @@
       });
     }
     let singleStopAt = null;
-    let cardEls = [];
 
     function setStatus(text) {
       statusEl.textContent = text;
