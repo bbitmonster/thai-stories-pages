@@ -153,7 +153,7 @@
     }
 
     .th {
-      font-family: "Noto Sans Thai", "IBM Plex Sans Thai", "Sarabun", "Tahoma", sans-serif;
+      font-family: var(--thai-font, "Sarabun", "Noto Serif Thai", "Tahoma", sans-serif);
       font-size: clamp(1.15rem, 2.6vw, 1.4rem);
       font-weight: 400;
       color: var(--text);
@@ -189,7 +189,7 @@
     }
 
     .vocab-list {
-      font-family: "Noto Sans Thai", "Tahoma", sans-serif;
+      font-family: var(--thai-font, "Sarabun", "Noto Serif Thai", "Tahoma", sans-serif);
       font-size: 1rem;
     }
 
@@ -214,6 +214,9 @@
       }
     }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&family=Noto+Sans+Thai:wght@400;600&family=Noto+Serif+Thai:wght@400;600&family=IBM+Plex+Sans+Thai+Looped:wght@400;600&family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
   <div class="app">
@@ -223,6 +226,14 @@
     </header>
 
     <div class="controls">
+      <label for="thai-font-select" style="font-size:0.85rem;color:#cbd5e1;">Thai-Font:</label>
+      <select id="thai-font-select" aria-label="Thai-Schriftart">
+        <option value='"Sarabun", "Noto Serif Thai", "Tahoma", sans-serif'>Sarabun (klassisch)</option>
+        <option value='"Noto Serif Thai", "Sarabun", serif'>Noto Serif Thai (klassisch Serif)</option>
+        <option value='"IBM Plex Sans Thai Looped", "Sarabun", sans-serif'>IBM Plex Thai Looped (klassisch)</option>
+        <option value='"Noto Sans Thai", "Tahoma", sans-serif'>Noto Sans Thai (modern)</option>
+        <option value='"Chakra Petch", "Tahoma", sans-serif'>Chakra Petch (kantig)</option>
+      </select>
       <button id="playBtn" class="primary" type="button">▶ Abspielen</button>
       <button id="stopBtn" type="button">⏹ Stopp</button>
       <button id="repeatBtn" type="button">↺ Satz wiederholen</button>
@@ -241,8 +252,8 @@
     </section>
   </div>
 
-  <script src="../manifest.js?v=1798553335"></script>
-  <script src="./manifest.js?v=1798553335"></script>
+  <script src="../manifest.js?v=1798561314"></script>
+  <script src="./manifest.js?v=1798561314"></script>
   <script>
     const storySelect = document.getElementById("storySelect");
     const player = document.getElementById("player");
@@ -452,6 +463,27 @@
     }
 
     init();
+
+    (function initThaiFontPicker() {
+      const sel = document.getElementById("thai-font-select");
+      if (!sel) return;
+      const STORAGE_KEY = "thai_story_font_family";
+      const defaultFont = '"Sarabun", "Noto Serif Thai", "Tahoma", sans-serif';
+      const saved = (() => {
+        try { return localStorage.getItem(STORAGE_KEY) || ""; } catch (_) { return ""; }
+      })();
+      const active = saved || defaultFont;
+      document.documentElement.style.setProperty("--thai-font", active);
+      sel.value = active;
+      if (sel.value !== active) {
+        sel.selectedIndex = 0;
+      }
+      sel.addEventListener("change", () => {
+        const val = sel.value || defaultFont;
+        document.documentElement.style.setProperty("--thai-font", val);
+        try { localStorage.setItem(STORAGE_KEY, val); } catch (_) {}
+      });
+    })();
   </script>
 </body>
 </html>
