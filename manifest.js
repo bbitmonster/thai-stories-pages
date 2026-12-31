@@ -1,6 +1,13 @@
 window.STORIES_INDEX = {
   "stories": [
     {
+      "id": "story-22",
+      "title": "story-22 (6 Sätze)",
+      "url": "./story-22/index.html",
+      "sentence_count": 6,
+      "preview_th": "ในเวลากลางคืนฝนตกหนักที่ตลาดเพราะว่าท้องฟ้ามีเมฆมาก"
+    },
+    {
       "id": "story-21",
       "title": "story-21 (6 Sätze)",
       "url": "./story-21/index.html",
